@@ -30,7 +30,7 @@ Other apps with "Anki" in their name are not compatible with this deck.
 
 ### Download the deck
 
-**[Download the latest deck](https://github.com/alxmjo/ib-math-ai-sl-anki/releases/latest/download/IB_Math_AI_SL.apkg)**
+**[Download the latest deck](https://github.com/alxmjo/ai-sl-flashcards/releases/latest/download/IB_Math_AI_SL.apkg)**
 
 The link always gives the newest version. Might be worth bookmarking.
 
