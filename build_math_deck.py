@@ -1,25 +1,21 @@
 #!/usr/bin/env python3
-r"""IB Math AI SL flashcards: cards CSV -> Anki .apkg (LaTeX rendered by Anki's built-in MathJax).
+r"""IB Math AI SL flashcards: topic CSVs -> Anki .apkg (LaTeX rendered by Anki's built-in MathJax).
 
 Usage (normally run through build.sh):
-  python3 build_math_deck.py --csv csv/1.4_equations.csv --ref 1.4 --name "Equations" \
-      --csv csv/1.5_sequences_series.csv --ref 1.5 --name "Sequences and Series"
-Subdeck title: zero-padded code + chapter name ("IB Math AA HL::1.04 Equations"), so Anki lists the
-chapters in order. The subdeck ID is derived from the unpadded code alone, so renaming a chapter never
-creates a new deck.
-Tags, labels and note IDs use the code only: tag 1.4C, note ID 1.4-C03 (Browse search: ID:1.4-C03).
+  python3 build_math_deck.py --csv csv/1_number_algebra.csv --ref 1 --name "Number and Algebra" ...
+One subdeck per syllabus topic ("IB Math AI SL::4 Statistics and Probability"). The subdeck ID is derived
+from the topic number alone, so renaming a topic never changes its ID (but Anki matches subdecks by name).
+Card IDs, labels and tags use the syllabus point: card 4.11-03, label 4.11, tag 4.11 (Browse: ID:4.11-03).
 
 CSV columns: id, section, type, front, back, extra, tags, active
   type  = Rule | Strategy | Interpret
-  maths = \( ... \) inline, \[ ... \] display;  HTML allowed (<br>, <b>)
+  maths = \( ... \) inline, \[ ... \] display;  HTML allowed (<br>, <b>, <code>)
 Cloze cards: put the text with {{c1::...}} in the front column and leave back empty.
   They use the "IB Math AI cloze" note type. Keep each cloze marker outside the maths delimiters.
 Words attached to a short maths expression (\(x\)-axis, \(n\)th), and punctuation straight after
   inline maths, are kept on one line automatically.
 Figures: write [fig:NAME] in any field; the builder inlines figures/NAME.svg (see figures/make_figures.py).
-Quotes: quotes.csv (code, quote, author, source) gives each chapter subdeck one quote card, with the quote
-  on the front and the attribution on the back (Type "Quote", card ID 1.4-Q01, tag type::quote).
-  It is added first, so it is the first new card in its chapter. A chapter without a row gets no quote card.
+Quotes: an optional quotes.csv (code, quote, author, source) gives a topic subdeck one quote card.
 """
 import argparse, csv, hashlib, json, os, re, shutil, sqlite3, zipfile
 import genanki
@@ -52,6 +48,7 @@ text-align:center;color:#222;background:#fff;padding:0 8px}
 .nightMode .extra{color:#aaa}
 .extra{text-align:left;display:inline-block;max-width:100%}
 mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%}
+mjx-container:not([display="true"]){display:inline-block;margin:0.3em 0}
 .cloze{font-weight:bold;color:#1a5fb4}
 .nightMode .cloze{color:#8ab4f8}
 .fig{margin:10px auto 4px;text-align:center}
