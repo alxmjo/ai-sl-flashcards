@@ -107,8 +107,9 @@ def unit_circle(c, r):
     return axes(c, r) + circle(c, r)
 
 
-def svg(w, h, body):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
+def svg(w, h, body, top=0):
+    # top: extra room above y = 0, for labels that would otherwise be clipped
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {-top} {w} {h + top}" width="{w}" height="{h + top}" '
             f'font-family="sans-serif">{body}</svg>')
 
 
@@ -258,26 +259,26 @@ def sin_base(axis_acc=False, axis_label=True, maxmin=False):
             out += line(M(0, v), M(XE, v), dash=True, w=1.0) + text(M(0, v)[0] - 6, M(0, v)[1] + 4, s, anchor="end", size=12)
     return out
 # 2.5-03: amplitude, from the principal axis to a maximum
-FIGS["2.5-03"] = svg(345, 155, sin_base() + line(M(5 * pi / 2, 3.4), M(XE, 3.4), dash=True, w=1.0)
+FIGS["2.5-03"] = svg(375, 155, sin_base() + line(M(5 * pi / 2, 3.4), M(XE, 3.4), dash=True, w=1.0)
     + arrow(M(13.6, 2.2), M(13.6, 3.4), acc=True, both=True)
     + text(M(13.6, 2.8)[0] + 7, M(13.6, 2.8)[1] + 5, "|a|", anchor="start", italic=True, acc=True))
 # 2.5-04: period, from one maximum to the next
-FIGS["2.5-04"] = svg(345, 160, sin_base() + line(M(pi / 2, 3.4), M(pi / 2, 3.75), dash=True, w=1.0) + line(M(5 * pi / 2, 3.4), M(5 * pi / 2, 3.75), dash=True, w=1.0)
+FIGS["2.5-04"] = svg(375, 160, sin_base() + line(M(pi / 2, 3.4), M(pi / 2, 3.75), dash=True, w=1.0) + line(M(5 * pi / 2, 3.4), M(5 * pi / 2, 3.75), dash=True, w=1.0)
     + arrow(M(pi / 2, 3.75), M(5 * pi / 2, 3.75), acc=True, both=True)
-    + text(M(3 * pi / 2, 3.75)[0], M(3 * pi / 2, 3.75)[1] - 7, "period = 360° ÷ b", acc=True, size=12))
+    + text(M(3 * pi / 2, 3.75)[0], M(3 * pi / 2, 3.75)[1] - 7, "period = 360° ÷ b", acc=True, size=12), top=8)
 # 2.5-05: principal axis, midway between the maximum and minimum
-FIGS["2.5-05"] = svg(345, 155, sin_base(axis_acc=True, maxmin=True))
+FIGS["2.5-05"] = svg(375, 155, sin_base(axis_acc=True, maxmin=True))
 # 2.5-06: max - min is twice the amplitude
-FIGS["2.5-06"] = svg(345, 155, sin_base(axis_label=False, maxmin=True)
+FIGS["2.5-06"] = svg(375, 155, sin_base(axis_label=False, maxmin=True)
     + arrow(M(13.6, 1.0), M(13.6, 3.4), acc=True, both=True)
     + text(M(13.6, 2.75)[0] + 7, M(13.6, 2.75)[1] + 5, "2a", anchor="start", italic=True, acc=True))
 
 # Quadratic used by 2.5-08 and 2.5-09: h(t) = -5t^2 + 20t + 2
 H = lambda t: -5 * t * t + 20 * t + 2
 M = mk2(35, 140, 46, 5)
-FIGS["2.5-08"] = svg(250, 160, xaxis(M, -0.3, 4.5) + yaxis(M, -1, 25) + curve(M, H, 0, 4.1, acc=False)
+FIGS["2.5-08"] = svg(262, 160, xaxis(M, -0.3, 4.5) + yaxis(M, -1, 25) + curve(M, H, 0, 4.1, acc=False)
     + line(M(2, -1), M(2, 25), acc=True, dash=True) + text(M(2, 25)[0] + 6, M(2, 25)[1] + 10, "x = −b ÷ 2a", anchor="start", italic=True, acc=True, size=12))
-FIGS["2.5-09"] = svg(250, 165, xaxis(M, -0.3, 4.5) + yaxis(M, -1, 26) + curve(M, H, 0, 4.1, acc=False)
+FIGS["2.5-09"] = svg(262, 165, xaxis(M, -0.3, 4.5) + yaxis(M, -1, 26) + curve(M, H, 0, 4.1, acc=False)
     + line(M(0, 22), M(2, 22), dash=True, w=1.0) + line(M(2, 0), M(2, 22), dash=True, w=1.0) + dot(M(2, 22), 3.5)
     + text(M(2, 22)[0] + 8, M(2, 22)[1] - 6, "vertex", anchor="start", acc=True, size=12)
     + text(M(2, 0)[0], M(2, 0)[1] + 17, "time", acc=True, size=12)
@@ -445,7 +446,7 @@ FIGS["5.4-02"] = svg(260, 170, xaxis(M, -0.5, 6.8) + yaxis(M, -0.3, 4.6) + curve
 # 5.5-02: area between a curve and the x-axis from a to b
 h = lambda x: 0.12 * (x - 1) * (x - 4) * (x - 8) + 3.2
 M = mk2(25, 140, 26, 22)
-FIGS["5.5-02"] = svg(260, 165, shade_under(M, h, 1.5, 6.5) + xaxis(M, -0.3, 8.6) + yaxis(M, -0.3, 5.6) + curve(M, h, 0.2, 8.3, acc=False)
+FIGS["5.5-02"] = svg(268, 165, shade_under(M, h, 1.5, 6.5) + xaxis(M, -0.3, 8.6) + yaxis(M, -0.3, 5.6) + curve(M, h, 0.2, 8.3, acc=False)
     + line(M(1.5, 0), M(1.5, h(1.5)), acc=True) + line(M(6.5, 0), M(6.5, h(6.5)), acc=True)
     + tick_label(M, 1.5, "a") + tick_label(M, 6.5, "b") + text(M(4, 1.1)[0], M(4, 1.1)[1], "∫ f(x) dx", italic=True, acc=True, size=13))
 # 5.6-01: the greatest value on an interval can be at an endpoint
