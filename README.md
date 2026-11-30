@@ -32,6 +32,8 @@ Other apps with "Anki" in their name are not compatible with this deck.
 
 **[Download the latest deck](https://github.com/alxmjo/ai-sl-flashcards/releases/latest/download/IB_Math_AI_SL.apkg)**
 
+Last updated: 30 November 2026 ([see what changed](https://github.com/alxmjo/ai-sl-flashcards/releases/latest))
+
 The link always gives the newest version. Might be worth bookmarking.
 
 ### First import
@@ -85,6 +87,7 @@ Importing never deletes cards. When a card is retired, the release notes give a 
 1. Commit and push the CSV changes. This does not change what students download.
 2. Test the built deck in Anki.
 3. Publish a release by editing `RELEASE.md` and pushing it to `main`. The first line is the release name, `TAG: summary` (for example `v2026-11-26: First release`); the rest is the release notes. The workflow builds the deck, creates the release and attaches the deck, and the student download link then serves the new version. If a release with that tag already exists, nothing happens.
+   - In the same commit, change the **Last updated** date under the download link to the date in the tag (for example "Last updated: 30 November 2026" for `v2026-11-30` or `v2026-11-30.2`). The workflow refuses to publish a release if the date does not match, except a test release.
    - A tag containing `-test` (for example `v2026-11-26-test`) is published as a pre-release. It never becomes the latest release, so students' download is unchanged. Delete test releases and their tags on the website afterwards.
    - A release published from the GitHub website still works: the workflow builds the deck and attaches it.
 4. Retire a card by setting `active` to `no`; never delete the row. List retired IDs in the release notes as a Browse search, for example `ID:4.4-02 OR ID:5.8-01`.

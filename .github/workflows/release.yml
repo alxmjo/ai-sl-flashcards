@@ -8,7 +8,9 @@ name: Build and release deck
 #    of the file is the release notes. A tag containing "-test" (for example
 #    v2026-11-19-test) is published as a pre-release, which never becomes the
 #    "latest" release, so the student download link is unchanged. If a release
-#    with that tag already exists, nothing is published.
+#    with that tag already exists, nothing is published. For a release that is
+#    not a test, README.md must say "Last updated: <the tag's date>" under the
+#    download link, or the workflow stops before publishing.
 #
 # 2. Publish a release from the GitHub website. The workflow builds the deck
 #    and attaches it to that release.
@@ -46,6 +48,13 @@ jobs:
           tail -n +2 RELEASE.md > "$RUNNER_TEMP/notes.md"
           if gh release view "$tag" >/dev/null 2>&1; then exists=true; else exists=false; fi
           if [[ "$tag" == *-test* ]]; then pre=true; else pre=false; fi
+          if [ "$pre" = false ]; then
+            updated=$(date -u -d "${tag:1:10}" '+%-d %B %Y')
+            if ! grep -qF "Last updated: $updated" README.md; then
+              echo "README.md must say 'Last updated: $updated' under the download link"
+              exit 1
+            fi
+          fi
           {
             echo "tag=$tag"
             echo "title=$title"
