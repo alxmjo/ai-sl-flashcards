@@ -2,7 +2,7 @@
 """Generates the SVG figures in this folder. Run: python3 figures/make_figures.py
 Lines and text use currentColor so figures follow Anki's day/night text colour.
 Accent elements carry class "acc" (stroke) or "acct" (text); the card CSS lightens them in night mode."""
-import math, os
+import html, math, os, re
 
 ACC = "#1a5fb4"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -107,9 +107,39 @@ def unit_circle(c, r):
     return axes(c, r) + circle(c, r)
 
 
+# Labels are sized with a generous width estimate so that wider phone fonts are not clipped.
+# svg() grows the viewBox to contain every label plus a small margin; nothing else moves.
+_TEXT_RE = re.compile(r'<text x="([-\d.]+)" y="([-\d.]+)" text-anchor="(\w+)" font-size="([\d.]+)"[^>]*>(.*?)</text>', re.S)
+TEXT_PAD = 4
+
+
+def text_em(s):
+    """Generous width of s in ems: capitals and m/w are wide, i/l/1/punctuation narrow, the rest average."""
+    return sum(0.82 if (ch.isupper() or ch in "mwMW") else 0.36 if ch in "il1.,:;'|()[] " else 0.64 for ch in s)
+
+
+def text_bounds(body):
+    """Estimated (x0, y0, x1, y1) of all labels in body, or None."""
+    box = None
+    for m in _TEXT_RE.finditer(body):
+        x, y, anchor, size = float(m.group(1)), float(m.group(2)), m.group(3), float(m.group(4))
+        s = html.unescape(re.sub(r"<[^>]+>", "", m.group(5)))
+        wid = text_em(s) * size
+        x0 = {"start": x, "middle": x - wid / 2, "end": x - wid}[anchor]
+        b = (x0, y - 0.95 * size, x0 + wid, y + 0.25 * size)
+        box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+    return box
+
+
 def svg(w, h, body, top=0):
-    # top: extra room above y = 0, for labels that would otherwise be clipped
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {-top} {w} {h + top}" width="{w}" height="{h + top}" '
+    # top: extra room above y = 0. The viewBox also grows to fit every label (see text_bounds).
+    x0, y0, x1, y1 = 0, -top, w, h
+    tb = text_bounds(body)
+    if tb:
+        x0, y0 = min(x0, tb[0] - TEXT_PAD), min(y0, tb[1] - TEXT_PAD)
+        x1, y1 = max(x1, tb[2] + TEXT_PAD), max(y1, tb[3] + TEXT_PAD)
+    x0, y0, x1, y1 = (math.floor(x0), math.floor(y0), math.ceil(x1), math.ceil(y1))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} {y0} {x1 - x0} {y1 - y0}" width="{x1 - x0}" height="{y1 - y0}" '
             f'font-family="sans-serif">{body}</svg>')
 
 
