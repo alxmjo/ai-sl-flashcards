@@ -15,12 +15,6 @@ Cloze cards: put the text with {{c1::...}} in the front column and leave back em
 Words attached to a short maths expression (\(x\)-axis, \(n\)th), and punctuation straight after
   inline maths, are kept on one line automatically.
 Figures: write [fig:NAME] in any field; the builder inlines figures/NAME.svg (see figures/make_figures.py).
-Retired cards (active = no) stay in the package as a notice asking students to delete them, tagged
-  "retired". Importing never deletes notes, but it does update an existing note's fields and tags, so
-  students who have the card see the notice; it stays in its topic subdeck. A note that is not already
-  in the collection (a new student, or one who deleted it) lands in the "Retired" subdeck, whose preset
-  shows 0 new cards per day, so it is never studied. Never change a published card between cloze and
-  standard: its retirement notice keeps its note type.
 Quotes: an optional quotes.csv (code, quote, author, source) gives a topic subdeck one quote card.
 """
 import argparse, csv, hashlib, json, os, re, shutil, sqlite3, zipfile
@@ -32,11 +26,6 @@ NEW_PER_DAY = 10
 MODEL_ID = 1764100000101
 CLOZE_MODEL_ID = 1764100000102
 PRESET_ID = 1764100000301
-RETIRED_PRESET_ID = 1764100000302
-RETIRED_DECK = f"{DECK_ROOT}::Retired"
-RETIRED_FRONT = "This card has been retired and is no longer part of the deck. Please delete it."
-RETIRED_BACK = 'In Browse, search <code>tag:retired</code>, select the cards it finds and delete them.'
-RETIRED_CLOZE = "This card has been retired and is no longer part of the deck. Please {{c1::delete it}}."
 
 FIELDS = ["Front", "Back", "Extra", "Type", "Section", "ID"]
 FRONT = ('<div class="meta"><span class="badge">{{Type}}</span> <span class="sec">{{Section}}</span></div>'
@@ -119,7 +108,7 @@ def deck_id(name):
     return int(hashlib.sha1(name.encode()).hexdigest()[:12], 16) % (1 << 31) + 1_000_000_000
 
 
-def set_preset(apkg, ids, retired_id=None):
+def set_preset(apkg, ids):
     tmp = apkg + "_x"; shutil.rmtree(tmp, ignore_errors=True)
     with zipfile.ZipFile(apkg) as z: z.extractall(tmp)
     db = sqlite3.connect(os.path.join(tmp, "collection.anki2"))
@@ -130,12 +119,6 @@ def set_preset(apkg, ids, retired_id=None):
     c["new"]["perDay"] = NEW_PER_DAY
     dconf[str(PRESET_ID)] = c
     for i in ids: decks[str(i)]["conf"] = PRESET_ID
-    if retired_id is not None:
-        r = json.loads(json.dumps(c))
-        r.update(id=RETIRED_PRESET_ID, name=f"{DECK_ROOT} retired")
-        r["new"]["perDay"] = 0
-        dconf[str(RETIRED_PRESET_ID)] = r
-        decks[str(retired_id)]["conf"] = RETIRED_PRESET_ID
     db.execute("update col set dconf=?, decks=?", (json.dumps(dconf), json.dumps(decks)))
     db.commit(); db.close(); os.remove(apkg)
     with zipfile.ZipFile(apkg, "w", zipfile.ZIP_DEFLATED) as z:
@@ -161,7 +144,6 @@ def main():
     root = genanki.Deck(deck_id(DECK_ROOT), DECK_ROOT)
     decks = [root]
     quotes = load_quotes()
-    retired = genanki.Deck(deck_id(RETIRED_DECK), RETIRED_DECK)
     for path, ref, chapter in zip(a.csv, a.ref, a.name):
         name = f"{DECK_ROOT}::{title_code(ref)} {chapter}"
         d = genanki.Deck(deck_id(f"{DECK_ROOT}::{ref}"), name)  # ID from the code only
@@ -171,17 +153,10 @@ def main():
             d.add_note(genanki.Note(model=model, guid=genanki.guid_for(prefix, QUOTE_ID),
                 tags=[ref, "type::quote"], fields=[front, back, "", "Quote", ref, f"{prefix}-{QUOTE_ID}"]))
         for r in csv.DictReader(open(path, encoding="utf-8")):
+            if r.get("active", "yes").strip().lower() == "no":
+                continue
             guid = genanki.guid_for("AISL", r["id"])
             label, card_id = r["section"], r["id"]
-            if r.get("active", "yes").strip().lower() == "no":
-                tags = r["tags"].split() + ["retired"]
-                if "{{c1::" in r["front"]:
-                    retired.add_note(genanki.Note(model=cloze_model, guid=guid, tags=tags,
-                        fields=[RETIRED_CLOZE, RETIRED_BACK, "Retired", label, card_id]))
-                else:
-                    retired.add_note(genanki.Note(model=model, guid=guid, tags=tags,
-                        fields=[RETIRED_FRONT, RETIRED_BACK, "", "Retired", label, card_id]))
-                continue
             for fld in ("front", "back", "extra"):
                 r[fld] = with_figures(keep_together(r[fld]), card_id)
             if "{{c1::" in r["front"]:
@@ -194,12 +169,8 @@ def main():
                     fields=[r["front"], r["back"], r["extra"], r["type"], label, card_id]))
         decks.append(d)
         print(f"{name}: {len(d.notes)} cards")
-    if retired.notes:
-        decks.append(retired)
-        print(f"{RETIRED_DECK}: {len(retired.notes)} retired ({', '.join(n.fields[-1] for n in retired.notes)})")
     genanki.Package(decks).write_to_file(a.out)
-    set_preset(a.out, [d.deck_id for d in decks if d is not retired],
-               retired.deck_id if retired.notes else None)
+    set_preset(a.out, [d.deck_id for d in decks])
     print("->", a.out)
 
 

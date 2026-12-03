@@ -313,11 +313,6 @@ FIGS["2.5-09"] = svg(262, 165, xaxis(M, -0.3, 4.5) + yaxis(M, -1, 26) + curve(M,
     + text(M(2, 22)[0] + 8, M(2, 22)[1] - 6, "vertex", anchor="start", acc=True, size=12)
     + text(M(2, 0)[0], M(2, 0)[1] + 17, "time", acc=True, size=12)
     + text(M(0, 22)[0] - 5, M(0, 22)[1] + 4, "max", anchor="end", acc=True, size=12))
-# 2.5-10: y = a/x, with the y-axis as a vertical asymptote
-M = mk2(130, 85, 22, 22)
-FIGS["2.5-10"] = svg(260, 170, xaxis(M, -5, 5) + line(M(0, -3.6), M(0, 3.6), acc=True, w=2.2)
-    + text(M(0, 3.6)[0] - 6, M(0, 3.6)[1] + 10, "x = 0", anchor="end", italic=True, acc=True, size=13)
-    + curve(M, lambda x: 1.5 / x, 0.42, 4.8, acc=False) + curve(M, lambda x: 1.5 / x, -4.8, -0.42, acc=False))
 
 # ---------- Topic 3: Geometry and trigonometry ----------
 # 3.1-03: angle between a line and a plane (as in the AA HL deck)

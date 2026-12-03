@@ -52,9 +52,7 @@ When a new version is announced, download from the same link and import it the s
 
 ### Removing retired cards
 
-Importing never deletes cards, so a retired card stays in your deck. After you import an update, a retired card shows a notice asking you to delete it. To remove every retired card at once, open Browse, search `tag:retired`, select the cards it finds and delete them.
-
-If you install the deck for the first time, or import again after deleting, retired cards go into the **Retired** subdeck, which never shows new cards. You can ignore it, or delete its cards the same way.
+Importing never deletes cards. When a card is retired, the release notes give a search such as `ID:4.4-02 OR ID:5.8-01`. In Anki, open Browse, paste the search, select the cards it finds and delete them.
 
 ## For maintenance
 
@@ -92,4 +90,10 @@ If you install the deck for the first time, or import again after deleting, reti
    - In the same commit, change the **Last updated** date under the download link to the date in the tag (for example "Last updated: 30 November 2026" for `v2026-11-30` or `v2026-11-30.2`). The workflow refuses to publish a release if the date does not match, except a test release.
    - A tag containing `-test` (for example `v2026-11-26-test`) is published as a pre-release. It never becomes the latest release, so students' download is unchanged. Delete test releases and their tags on the website afterwards.
    - A release published from the GitHub website still works: the workflow builds the deck and attaches it.
-4. Retire a card by setting `active` to `no`; never delete the row. The builder still exports the note, with its fields replaced by a notice asking students to delete it and the tag `retired` added. An import updates students' existing copy, which stays in its topic subdeck. A note that is new to a collection goes into the `IB Math AI SL::Retired` subdeck, whose preset shows 0 new cards per day. The release notes name the retired cards and tell students to search `tag:retired` in Browse and delete what it finds. The Topics table counts active cards only.
+4. Retire a card by deleting its row from the CSV (and its figure from `figures/make_figures.py` and `figures/`), then add its ID to the list below. List retired IDs in the release notes as a Browse search, for example `ID:4.4-02 OR ID:5.8-01`.
+
+### Retired card IDs
+
+Never reuse these IDs: a new card with a retired ID would overwrite the old card in students' collections.
+
+- 2.5-10
