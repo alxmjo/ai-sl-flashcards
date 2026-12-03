@@ -9,7 +9,7 @@ The cards focus on choosing a method, interpreting results in context, avoiding 
 | Topic | Name | Cards |
 |---|---|---|
 | 1 | Number and Algebra | 15 |
-| 2 | Functions | 26 |
+| 2 | Functions | 25 |
 | 3 | Geometry and Trigonometry | 16 |
 | 4 | Statistics and Probability | 40 |
 | 5 | Calculus | 12 |
