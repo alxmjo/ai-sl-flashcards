@@ -1,7 +1,7 @@
 v2026-12-03: One card retired; retired cards now flagged for deletion
 **Retired card**
 
-Card 2.5-10 (the vertical asymptote of y = ax^n when n is a negative integer) has been retired. Topic 2 now has 25 cards.
+Card 2.5-10 (on the vertical asymptote of y = ax^n when n is a negative integer) has been retired. Topic 2 now has 25 cards.
 
 **Removing retired cards**
 
