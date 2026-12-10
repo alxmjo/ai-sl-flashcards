@@ -32,7 +32,7 @@ Other apps with "Anki" in their name are not compatible with this deck.
 
 **[Download the latest deck](https://github.com/alxmjo/ai-sl-flashcards/releases/latest/download/IB_Math_AI_SL.apkg)**
 
-Last updated: 3 December 2026 ([see what changed](https://github.com/alxmjo/ai-sl-flashcards/releases/latest))
+Last updated: 10 December 2026 ([see what changed](https://github.com/alxmjo/ai-sl-flashcards/releases/latest))
 
 The link always gives the newest version. Might be worth bookmarking.
 
